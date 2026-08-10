@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Council Incident Management - Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+
+  :root {
+    --navy: #14304d;
+    --navy-deep: #0c1f33;
+    --blue: #2563a8;
+    --amber: #c17d1f;
+    --green: #2f8a4e;
+    --slate: #4a6280;
+    --bg: #eef1f5;
+    --card: #ffffff;
+    --border: #dde3ea;
+    --text: #1f2a37;
+    --text-soft: #5c6b7c;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0 0 60px;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---------- Header ---------- */
+
+  .site-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-deep));
+    color: #fff;
+    padding: 28px 0 26px;
+    margin-bottom: 28px;
+  }
+
+  .header-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .header-titles {
+    flex: 1;
+    min-width: 260px;
+  }
+
+  .council-name {
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a9c0d8;
+    margin: 0 0 6px;
+    font-weight: 600;
+  }
+
+  .dashboard-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .dashboard-subtitle {
+    font-size: 14px;
+    color: #bccadb;
+    margin: 6px 0 0;
+  }
+
+  /* Highlighted last-updated badge */
+  .updated-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 10px 20px;
+    margin: 0 auto;
+  }
+
+  .updated-badge .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25);
+    flex-shrink: 0;
+  }
+
+  .updated-badge .text {
+    text-align: left;
+    line-height: 1.3;
+  }
+
+  .updated-badge .label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #a9c0d8;
+    display: block;
+  }
+
+  .updated-badge .value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* ---------- KPI cards ---------- */
+
+  .kpi-row {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 26px;
+    min-width: 170px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(20, 48, 77, 0.06);
+    border-top: 4px solid var(--slate);
+  }
+
+  .kpi-card.total { border-top-color: var(--navy); }
+  .kpi-card.open { border-top-color: var(--amber); }
+  .kpi-card.resolved { border-top-color: var(--green); }
+  .kpi-card.progress { border-top-color: var(--blue); }
+
+  .kpi-card .value {
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .kpi-card .label {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  /* ---------- Panels ---------- */
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 26px 28px;
+    margin: 0 auto 24px;
+    max-width: 760px;
+    box-shadow: 0 1px 3px rgba(20, 48, 77, 0.06);
+    text-align: center;
+  }
+
+  .panel h2 {
+    margin: 0 0 20px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  #priorityChart {
+    max-width: 320px;
+    margin: 0 auto;
+    display: block;
+  }
+
+  #categoryChart {
+    max-width: 100%;
+  }
+
+  .status-tag,
+  .priority-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .status-tag.open { background: rgba(248, 181, 0, 0.16); color: #b36f00; }
+  .status-tag.resolved { background: rgba(46, 132, 75, 0.16); color: #1f5b33; }
+  .status-tag.in-progress { background: rgba(38, 112, 255, 0.14); color: #184ea3; }
+  .status-tag.pending { background: rgba(88, 102, 124, 0.14); color: #334154; }
+  .status-tag.other { background: rgba(116, 123, 140, 0.10); color: #3f4a5d; }
+
+  .priority-tag.high { background: rgba(217, 83, 79, 0.14); color: #8b2a2a; }
+  .priority-tag.medium { background: rgba(240, 173, 78, 0.16); color: #8c5f20; }
+  .priority-tag.low { background: rgba(92, 184, 92, 0.16); color: #2f6d30; }
+  .priority-tag.other { background: rgba(116, 123, 140, 0.10); color: #3f4a5d; }
+
+  /* ---------- Table ---------- */
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    background: #f5f7fa;
+    color: var(--text-soft);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background: #f8fafc;
+  }
+
+</style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-titles">
+        <h1 class="dashboard-title">Council Incident Management - Dashboard</h1>
+      </div>
+      <div class="updated-badge">
+        <span class="dot"></span>
+        <span class="text">
+          <span class="label">Last updated</span>
+          <span class="value" id="lastUpdated">Loading…</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <div class="kpi-row">
+      <div class="kpi-card total">
+        <div class="value" id="totalIncidents">-</div>
+        <div class="label">Total Incidents</div>
+      </div>
+      <div class="kpi-card open">
+        <div class="value" id="openIncidents">-</div>
+        <div class="label">Open</div>
+      </div>
+      <div class="kpi-card resolved">
+        <div class="value" id="resolvedIncidents">-</div>
+        <div class="label">Resolved</div>
+      </div>
+      <div class="kpi-card progress">
+        <div class="value" id="inProgressIncidents">-</div>
+        <div class="label">In Progress</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Incidents by Category</h2>
+      <canvas id="categoryChart"></canvas>
+    </div>
+
+    <div class="panel">
+      <h2>Incidents by Priority</h2>
+      <canvas id="priorityChart"></canvas>
+    </div>
+
+    <div class="panel">
+      <h2>Recent Incidents</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Suburb</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody id="recentTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
