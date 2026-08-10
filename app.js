@@ -5,7 +5,7 @@
 
 const DATA_FILE = "./data/dashboard-data.json";
 
-fetch(DATA_FILE)
+fetch(DATA_FILE, { cache: "no-store" })
   .then(response => response.json())
   .then(data => {
 
