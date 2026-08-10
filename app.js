@@ -10,7 +10,16 @@ fetch(DATA_FILE, { cache: "no-store" })
   .then(data => {
 
     // --- Last updated (formatted for readability in the header badge) ---
-    const updatedDate = new Date(data.lastUpdated);
+    // Logic Apps / .NET emit timestamps with up to 7 fractional-second
+    // digits (e.g. "2026-08-10T08:36:36.7468439Z"). That's not valid per
+    // the JS spec (max 3 digits), so Safari/WebKit returns Invalid Date
+    // for it even though Chrome/V8 parses it leniently. Truncate to
+    // milliseconds (3 digits) before parsing so it works everywhere.
+    const normalizedTimestamp = String(data.lastUpdated).replace(
+      /(\.\d{3})\d+(Z)?$/,
+      "$1$2"
+    );
+    const updatedDate = new Date(normalizedTimestamp);
     const formatted = isNaN(updatedDate.getTime())
       ? data.lastUpdated
       : updatedDate.toLocaleString("en-AU", {
